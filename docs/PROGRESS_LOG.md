@@ -4,6 +4,24 @@ Progress is grouped by calendar day, newest first. Detailed acceptance criteria
 remain in [the engineering backlog](../tasks/BACKLOG.md); this log is the concise
 public chronology.
 
+## 2026-12-01
+
+### Restore unpublished work and compare gateway hardware
+
+Work that was finished but never committed came back from a private backup:
+
+- the OG-0021b [vehicle, signals and gateway proposal](testing/OG-0021b-VEHICLE-SIGNALS-HARDWARE-DECISION.md)
+  (this log already pointed to it; the owner's vehicle is not named in the public copy);
+- the OG-0021/OG-0022/OG-0023/OG-0024/OG-0025 task allocation tables in the
+  [backlog](../tasks/BACKLOG.md);
+- the OG-0022b1 [round gauge host preview](testing/OG-0022b1-HOST-PREVIEW-2026-10-31.md):
+  an SVG renderer, a replay generator, a C++ test suite and a Node control test.
+  The full host run now also generates the replay and runs the Node test.
+
+A new [gateway hardware options](gateway/GATEWAY_HARDWARE_OPTIONS.md) page
+compares owned boards and ready-made CAN boards for the gateway. The choice is
+the owner's. No hardware was used.
+
 ## 2026-10-17
 
 ### Publish remaining Display proposals and blocked recovery diagnosis

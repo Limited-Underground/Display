@@ -59,6 +59,7 @@ These are design goals unless the linked evidence explicitly says otherwise.
 
 ## Start here
 
+- [Host gauge replay candidate](docs/testing/OG-0022b1-HOST-PREVIEW-2026-10-31.md) — buildable SVG/HTML preview, focused state tests and remaining target gates; isolated host evidence only.
 - [Documentation guide](docs/README.md) — organized entry point for every technical area
 - [Architecture](docs/ARCHITECTURE.md) — system roles, interfaces, and failure boundaries
 - [Project status and open decisions](docs/PROJECT_STATUS.md) — current assumptions and unresolved choices
