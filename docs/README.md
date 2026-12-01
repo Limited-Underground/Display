@@ -18,6 +18,8 @@ This is the organized entry point for OpenGauge design, evidence, and engineerin
 
 | If you want to... | Start here |
 | --- | --- |
+| Choose the gateway hardware | [Gateway hardware options](gateway/GATEWAY_HARDWARE_OPTIONS.md) and the [OG-0021b proposal](testing/OG-0021b-VEHICLE-SIGNALS-HARDWARE-DECISION.md) |
+| See the round gauge without hardware | [Host preview and replay](testing/OG-0022b1-HOST-PREVIEW-2026-10-31.md) |
 | Understand what must be installed in a vehicle | [Product boundaries](PRODUCT_BOUNDARIES_V0.md) and [hardware inventory](../hardware/INVENTORY.md) |
 | Follow recent work | [Progress log](PROGRESS_LOG.md) |
 | See what is complete or still planned | [Engineering backlog](../tasks/BACKLOG.md) |

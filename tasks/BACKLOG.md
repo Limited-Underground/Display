@@ -125,6 +125,47 @@ host-tested interface with on-device or RF acceptance.
 Incoming display work may begin with OG-012A vendor-example and recovery
 evidence, but does not bypass the normalized-data path.
 
+## Checklist task allocations
+
+Owner-requested ID assignment only; all rows are planned and grant no implementation,
+hardware or publication authority. Four-digit numbers identify parent tasks; lowercase
+letter suffixes identify child work. Historical IDs, filenames and accepted evidence
+remain unchanged. Completed historical parent records are not reopened by child allocation.
+These rows own the IDs used by the private checklist. Resolve overlapping planning
+and implementation scope before execution; do not perform the same work twice.
+
+| ID | Status | Parent | Task | Acceptance |
+| --- | --- | --- | --- | --- |
+| OG-0021 | planned | — | Reconcile accepted display/gauge scope, hardware revisions, code, wiring and completed evidence | Reconcile existing evidence; define the remaining bounded task and objective validation before implementation approval. |
+| OG-0022 | planned | — | Bound approved acquisition/validation, screens/alerts, power, loss and fault-behavior gaps | Reconcile existing evidence; define the remaining bounded task and objective validation before implementation approval. |
+| OG-0023 | planned | — | Reconcile ESP-NOW and required safe recovery; assess GPS/time distribution and OTA transport only within approved optional scope | Reconcile existing evidence; define the remaining bounded task and objective validation before implementation approval. |
+| OG-0024 | planned | — | Validate supported vehicle/display combinations, startup, bus/data loss, thermal and power faults | Reconcile existing evidence; define the remaining bounded task and objective validation before implementation approval. |
+| OG-0025 | planned | — | Complete approved setup/calibration/recovery/support docs and acceptance/release evidence | Reconcile existing evidence; define the remaining bounded task and objective validation before implementation approval. |
+
+## Display checklist child plan
+
+Pending planning allocations; no implementation, hardware or publication approval.
+Detailed scope, source evidence, dependencies, owner/device requirements and acceptance
+are in [the Display remaining plan](../docs/REMAINING_DISPLAY_PLAN.md). Historical IDs stay unchanged.
+
+| ID | Status | Parent | Task | Dependencies |
+| --- | --- | --- | --- | --- |
+| OG-0021a | evidence reconciliation accepted | OG-0021 | [Reconcile Display evidence and remaining scope](../docs/testing/OG-0021a-EVIDENCE-RECONCILIATION-2026-09-23.md) | none |
+| OG-0021b | owner decision proposal prepared; acceptance pending | OG-0021 | [First vehicle, signals and protected gateway matrix](../docs/testing/OG-0021b-VEHICLE-SIGNALS-HARDWARE-DECISION.md): angle first, stationary external power; unsupported inputs and physical gates explicit | OG-0021a |
+| OG-0021c | planned | OG-0021 | Prepare the exact display candidate and recovery test plan | OG-0021a |
+| OG-0022a | planned | OG-0022 | Bind the selected passive acquisition and normalized alarm path | OG-0021b |
+| OG-0022b | planned | OG-0022 | Compose the selected gauge renderer and input target | OG-0021b, OG-0021c |
+| OG-0022b1 | host preview done (2026-10-31), restored to the repository 2026-12-01 | OG-0022b | [Round gauge host preview and replay](../docs/testing/OG-0022b1-HOST-PREVIEW-2026-10-31.md) | none (host only) |
+| OG-0022c | planned | OG-0022 | Bind target diagnostics and fault presentation | OG-0022a, OG-0022b |
+| OG-0023a | planned | OG-0023 | Bind authenticated ESP-NOW telemetry and peer lifecycle | OG-0021b, OG-0022a, OG-0022b |
+| OG-0023b | planned | OG-0023 | Bind protected persistence and safe boot recovery | OG-0021b, OG-0023a |
+| OG-0023c | planned | OG-0023 | Decide update transport and optional integration release scope | OG-0021a, OG-0023b |
+| OG-0024a | planned | OG-0024 | Validate selected display and synthetic wireless bench operation | OG-0021c, OG-0022c, OG-0023a, OG-0023b |
+| OG-0024b | planned | OG-0024 | Prove listen-only acquisition on the selected vehicle | OG-0024a |
+| OG-0024c | planned | OG-0024 | Validate power faults, endurance and supported configuration limits | OG-0024a, OG-0024b |
+| OG-0025a | planned | OG-0025 | Prepare installation, calibration and service instructions | OG-0024b, OG-0024c, OG-0023c |
+| OG-0025b | planned | OG-0025 | Assemble the Display release acceptance package | OG-0025a |
+
 ## Accepted Display evidence reconciliation
 
 OG-0021a is owner-accepted. The [evidence map](../docs/testing/OG-0021a-EVIDENCE-RECONCILIATION-2026-09-23.md)

@@ -1,5 +1,7 @@
 [CmdletBinding()]
-param()
+param(
+    [string[]] $TestName = @()
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -35,6 +37,7 @@ $env:Path = "$compilerDirectory;$env:Path"
 
 $buildDirectory = Join-Path $projectRoot "build\host-tests\run-$PID"
 New-Item -ItemType Directory -Force -Path $buildDirectory | Out-Null
+$selectedNames = [System.Collections.Generic.HashSet[string]]::new()
 
 function Invoke-HostTest {
     param(
@@ -53,6 +56,8 @@ function Invoke-HostTest {
         [bool] $Run = $true
     )
 
+    if ($TestName.Count -gt 0 -and $Name -notin $TestName) { return }
+    [void] $selectedNames.Add($Name)
     $output = Join-Path $buildDirectory "$Name.exe"
     $arguments = @(
         '-std=c++17',
@@ -1020,6 +1025,62 @@ Invoke-HostTest `
         (Join-Path $projectRoot 'firmware\components\wireless\test_support\fake_esp_now_transport.cpp'),
         (Join-Path $projectRoot 'tests\host\gateway_telemetry_loop_tests.cpp')
     )
+
+$previewIncludes = @(
+    (Join-Path $projectRoot 'firmware\components\configuration\include'),
+    (Join-Path $projectRoot 'firmware\components\configuration\test_support'),
+    (Join-Path $projectRoot 'firmware\components\display\include'),
+    (Join-Path $projectRoot 'firmware\components\telemetry\include'),
+    (Join-Path $projectRoot 'firmware\components\wireless\include'),
+    (Join-Path $projectRoot 'firmware\components\wireless\test_support'),
+    (Join-Path $projectRoot 'tools\host-preview')
+)
+$previewSources = @(
+    (Join-Path $projectRoot 'firmware\components\configuration\src\gauge_layout.cpp'),
+    (Join-Path $projectRoot 'firmware\components\configuration\test_support\fake_gauge_layout_storage.cpp'),
+    (Join-Path $projectRoot 'firmware\components\display\src\gauge_dashboard_loop.cpp'),
+    (Join-Path $projectRoot 'firmware\components\display\src\gauge_renderer.cpp'),
+    (Join-Path $projectRoot 'firmware\components\display\src\gauge_renderer_runtime.cpp'),
+    (Join-Path $projectRoot 'firmware\components\display\src\gauge_round_render_plan.cpp'),
+    (Join-Path $projectRoot 'firmware\components\display\src\gauge_view_model.cpp'),
+    (Join-Path $projectRoot 'firmware\components\telemetry\src\normalized_signal.cpp'),
+    (Join-Path $projectRoot 'firmware\components\wireless\src\esp_now_transport.cpp'),
+    (Join-Path $projectRoot 'firmware\components\wireless\src\telemetry_packet.cpp'),
+    (Join-Path $projectRoot 'firmware\components\wireless\src\gauge_telemetry_receiver.cpp'),
+    (Join-Path $projectRoot 'firmware\components\wireless\test_support\fake_esp_now_transport.cpp'),
+    (Join-Path $projectRoot 'tools\host-preview\round_svg.cpp')
+)
+Invoke-HostTest -Name 'gauge_svg_preview_tests' -Description 'Real-state round SVG preview' `
+    -IncludeDirectories $previewIncludes `
+    -Sources ($previewSources + (Join-Path $projectRoot 'tests\host\gauge_svg_preview_tests.cpp'))
+Invoke-HostTest -Name 'display_host_preview' -Description 'Round gauge host replay generator' `
+    -IncludeDirectories $previewIncludes `
+    -Sources ($previewSources + (Join-Path $projectRoot 'tools\DisplayHostPreview.cpp')) -Run $false
+
+if ($TestName.Count -gt 0) {
+    foreach ($requestedName in $TestName) {
+        if (-not $selectedNames.Contains($requestedName)) {
+            throw "Unknown host program: $requestedName"
+        }
+    }
+    Write-Output "Focused host programs passed. Build directory: $buildDirectory"
+    return
+}
+
+# Generate the round-gauge replay and check its controls without a browser.
+$previewOutput = Join-Path $buildDirectory 'display-preview'
+& (Join-Path $buildDirectory 'display_host_preview.exe') $previewOutput
+if ($LASTEXITCODE -ne 0) {
+    throw "Round gauge host replay generation failed with exit code $LASTEXITCODE."
+}
+$node = Get-Command node -ErrorAction SilentlyContinue
+if ($null -eq $node) {
+    throw 'Node.js was not found for the host replay control test.'
+}
+& $node.Source (Join-Path $projectRoot 'tests\host\gauge_preview_controls_tests.cjs') (Join-Path $previewOutput 'index.html')
+if ($LASTEXITCODE -ne 0) {
+    throw "Round gauge host replay control tests failed with exit code $LASTEXITCODE."
+}
 
 $python = Get-Command python -ErrorAction SilentlyContinue
 if ($null -eq $python) {

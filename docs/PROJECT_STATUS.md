@@ -1,6 +1,6 @@
 # OpenGauge Project Status, Assumptions, and Open Questions
 
-Status date: 2026-09-23
+Status date: 2026-12-01
 
 Public repository: <https://github.com/Limited-Underground/Display>
 
@@ -11,6 +11,23 @@ visibility. Git redirects the former URL to the current repository. Stable
 `OpenGauge`, `opengauge`, and `OG-` engineering identifiers remain unchanged.
 This administrative migration changes no hardware, V1 evidence, or readiness
 claim.
+
+## Current state (2026-12-01)
+
+- The project is parked by the owner until gateway hardware is chosen; work that
+  needs no hardware continues.
+- The full Windows host matrix passes (see the [progress log](PROGRESS_LOG.md)).
+- [Gateway hardware options](gateway/GATEWAY_HARDWARE_OPTIONS.md) compares the
+  candidates. The owner decides.
+
+## First vehicle decision proposal
+
+[OG-0021b](testing/OG-0021b-VEHICLE-SIGNALS-HARDWARE-DECISION.md) proposes the
+first vehicle and signal matrix (horizontal and vertical angle first), a
+receive-only isolated gateway, a stationary external-power profile and a power
+budget. RPM, speed, compass and check-engine status stay requested but
+unavailable until lawful signal definitions exist. Owner acceptance and all
+physical tests are still open.
 
 ## Evidence reconciliation
 
