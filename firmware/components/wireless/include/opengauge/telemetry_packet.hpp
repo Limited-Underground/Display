@@ -127,6 +127,7 @@ enum class TelemetryStreamError : std::uint8_t {
     invalid_packet,
     gateway_mismatch,
     clock_regressed,
+    unconfirmed_boot,
 };
 
 struct TelemetryStreamResult {
@@ -146,6 +147,13 @@ struct TelemetryStreamResult {
 // the 32-bit serial-number half-range rule so ordinary wraparound is in-order.
 class TelemetryStreamTracker {
 public:
+    // Trusted adapter only. The confirmation binds two opaque boots to this
+    // gateway. Neither a changed packet ID nor encryption proves a restart.
+    [[nodiscard]] bool confirm_gateway_boot(
+        std::uint64_t gateway_id,
+        std::uint32_t previous_boot,
+        std::uint32_t new_boot);
+
     [[nodiscard]] TelemetryStreamResult ingest(
         const TelemetryBatch& batch,
         std::uint64_t received_at_ms);
@@ -161,6 +169,7 @@ public:
 private:
     std::uint64_t gateway_id_{0};
     std::uint32_t boot_session_id_{0};
+    std::uint32_t confirmed_boot_session_id_{0};
     std::uint32_t last_sequence_{0};
     std::uint64_t last_received_at_ms_{0};
     bool initialized_{false};

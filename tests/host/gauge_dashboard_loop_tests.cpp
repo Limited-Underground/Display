@@ -696,6 +696,7 @@ void test_gateway_session_change_removes_absent_prior_values() {
 
     const auto speed = signal(
         wireless::TelemetrySignalCode::engine_speed, 900000);
+    EXPECT(fixture.receiver.confirm_gateway_boot(10, 1, 2));
     deliver(fixture.sender, batch(2, 0, &speed, 1), 20);
     const auto cycle = fixture.loop.service(20);
     EXPECT(cycle.receiver.session_resets == 1);

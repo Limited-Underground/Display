@@ -430,6 +430,22 @@ TelemetryDecodeResult decode_telemetry_packet(
     return {TelemetryPacketError::none, batch};
 }
 
+bool TelemetryStreamTracker::confirm_gateway_boot(
+    std::uint64_t gateway_id,
+    std::uint32_t previous_boot,
+    std::uint32_t new_boot) {
+    if (!initialized_ || gateway_id != gateway_id_ ||
+        previous_boot != confirmed_boot_session_id_ ||
+        new_boot == 0 || new_boot == previous_boot ||
+        new_boot == boot_session_id_) {
+        return false;
+    }
+    // Retire the old boot immediately. The stored readings keep aging until
+    // a valid packet from the confirmed boot actually advances the stream.
+    confirmed_boot_session_id_ = new_boot;
+    return true;
+}
+
 TelemetryStreamResult TelemetryStreamTracker::ingest(
     const TelemetryBatch& batch,
     std::uint64_t received_at_ms) {
@@ -445,6 +461,7 @@ TelemetryStreamResult TelemetryStreamTracker::ingest(
     if (!initialized_) {
         gateway_id_ = batch.gateway_id;
         boot_session_id_ = batch.boot_session_id;
+        confirmed_boot_session_id_ = batch.boot_session_id;
         last_sequence_ = batch.sequence;
         last_received_at_ms_ = received_at_ms;
         initialized_ = true;
@@ -466,6 +483,14 @@ TelemetryStreamResult TelemetryStreamTracker::ingest(
     if (received_at_ms < last_received_at_ms_) {
         return {
             TelemetryStreamError::clock_regressed,
+            TelemetryPacketError::none,
+            TelemetrySequenceDisposition::out_of_order,
+            0,
+            false};
+    }
+    if (batch.boot_session_id != confirmed_boot_session_id_) {
+        return {
+            TelemetryStreamError::unconfirmed_boot,
             TelemetryPacketError::none,
             TelemetrySequenceDisposition::out_of_order,
             0,
@@ -516,6 +541,7 @@ TelemetryStreamResult TelemetryStreamTracker::ingest(
 void TelemetryStreamTracker::reset() {
     gateway_id_ = 0;
     boot_session_id_ = 0;
+    confirmed_boot_session_id_ = 0;
     last_sequence_ = 0;
     last_received_at_ms_ = 0;
     initialized_ = false;

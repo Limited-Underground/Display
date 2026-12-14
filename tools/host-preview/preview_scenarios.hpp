@@ -121,6 +121,7 @@ inline std::vector<Snapshot> run_scenarios() {
     result.push_back(s.sample("Sensor error", "Explicit error quality carries no value. Fault text does not rely on color.", 1300));
     s.deliver(preview_batch(1, 5, SignalQuality::suspect), 1400);
     result.push_back(s.sample("Suspect input", "The upstream model retains suspect values, but the render compiler strips them. No plausible measurement is drawn.", 1400));
+    require(s.receiver.confirm_gateway_boot(10, 1, 2), "confirm simulated gateway restart");
     s.deliver(preview_batch(2, 1, SignalQuality::valid, 1), 1500);
     result.push_back(s.sample("Gateway restarted", "New session clears absent coolant and speed signals. Only the newly supplied engine value is current.", 1500));
     s.deliver(preview_batch(2, 2), 1600);

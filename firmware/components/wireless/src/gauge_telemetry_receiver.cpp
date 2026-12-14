@@ -53,6 +53,14 @@ void GaugeTelemetryReceiver::stop() {
     status_ = {};
 }
 
+bool GaugeTelemetryReceiver::confirm_gateway_boot(
+    std::uint64_t gateway_id,
+    std::uint32_t previous_boot,
+    std::uint32_t new_boot) {
+    return status_.running &&
+           stream_.confirm_gateway_boot(gateway_id, previous_boot, new_boot);
+}
+
 GaugeReceiverCycleResult GaugeTelemetryReceiver::service(
     std::uint64_t now_ms) {
     if (!status_.running) {
