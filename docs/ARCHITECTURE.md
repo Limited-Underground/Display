@@ -126,9 +126,11 @@ stack, timing, physical adapters, and concurrency remain unresolved.
 The host-tested gauge receiver admits only the configured peer, encrypted
 metadata, channel, and encoded gateway identity; drains at most four datagrams
 per cycle; tracks duplicate/out-of-order/gap/session transitions; and stores 16
-latest wire signals with source age plus receiver-local elapsed time. A new
-gateway session clears old store state, and exact staleness removes numeric
-display values. ESP-IDF callbacks/keys/RF remain.
+latest wire signals with source age plus receiver-local elapsed time. The
+first accepted packet after a [confirmed gateway restart](wireless/GAUGE_TELEMETRY_RECEIVER_V0.md#gateway-restarts)
+clears the old readings. Until confirmation, packets from the new boot cannot
+refresh them. Numeric values disappear at the stale threshold. The target
+adapter, ESP-IDF callbacks, keys and RF validation remain open.
 
 ## Gauge rendering
 
@@ -362,7 +364,7 @@ External OT-017D evidence carried the public normative `OGA0` fixture through
 two role-reversed Heltec/SenseCAP cycles and returned correlated responder-made
 `OGK0` bytes with zero loss, duplicates, or new errors. This closes a bounded
 wire-fit/physical-byte question only: the host supplied trust and did not run
-the OpenGauge exporter, outbox, ACK ingress/policy, or checkpoint store on a
+the Display exporter, outbox, ACK ingress/policy, or checkpoint store on a
 target.
 
 OG-018I then strengthened two later physical cycles by reconstructing the exact
@@ -392,7 +394,7 @@ preparation, and final completion only after the next ACK sequence. State was
 still reconstructed after both responses, not held durably across the radio
 wait.
 
-OG-018M replaced reconstruction with one live OpenGauge host process started
+OG-018M replaced reconstruction with one live Display host process started
 before the first physical send. Its real authorization, replay, and outbox state
 remained alive through rejection, exact backoff, retry, and final completion in
 both roles. Coordinated durable restart recovery and on-device state remain.

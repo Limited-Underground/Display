@@ -87,13 +87,21 @@ A gauge tracks each authorized gateway separately.
 - Equal sequence is a duplicate and does not advance state.
 - A delta in the backward half of the 32-bit sequence space is out of order.
 - Ordinary `0xFFFFFFFF` to `0` wrap is in order.
-- Boot IDs are opaque. A changed ID alone cannot start a sequence epoch.
-  The trusted adapter must first call `confirm_gateway_boot` with the bound
-  gateway, the last confirmed boot ID and a different, nonzero new boot ID.
-  The tracker rejects other boots, including delayed packets from the old
-  boot. The first valid packet for the confirmed ID starts the new sequence.
-  This does not change the wire format or require a persistent boot counter.
 - A packet from a different gateway ID is rejected by an initialized tracker.
+- Boot IDs are opaque and unordered. The tracker accepts packets only for the
+  confirmed boot. It keeps no history of retired boot IDs, so it cannot
+  detect reuse of a retired ID in a new confirmation.
+
+The trusted adapter must verify the restart independently, reject retired IDs
+and call `confirm_gateway_boot` with the bound gateway ID, the last confirmed
+boot ID and a different, nonzero new ID. The first valid packet for the
+confirmed boot starts the new sequence. This requires no change to the wire
+format or persistent boot counter on the gateway.
+
+No production adapter makes this call yet. After a real gateway reboot, a
+running receiver rejects packets from the new boot with `unconfirmed_boot`
+until confirmation succeeds. See [receiver behavior](GAUGE_TELEMETRY_RECEIVER_V0.md#gateway-restarts)
+and [adapter issue #16](https://github.com/Limited-Underground/Display/issues/16).
 
 Gateway uptime and gauge uptime are not synchronized clocks. For freshness,
 the gauge adds receiver-local elapsed time since packet receipt to the encoded

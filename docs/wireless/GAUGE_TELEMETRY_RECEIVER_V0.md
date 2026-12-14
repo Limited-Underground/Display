@@ -46,20 +46,30 @@ store. Forward gaps update state but count the exact number of missing packets;
 periodic refresh and explicit staleness, not blocking retransmit, recover the
 display.
 
-The first admitted packet establishes the initial boot. During service, only
-the trusted adapter can authorize a restart via `confirm_gateway_boot`. It
-must verify a fresh boot independently, reject retired IDs and serialize
-confirmations with receiver service. A changed ID, sequence reset, encryption
-or CRC alone cannot establish a restart. A stale confirmation for a different
-gateway or previous boot fails. The target verification mechanism and replay
-protection across receiver restarts remain hardware integration work.
+## Gateway restarts
 
-After confirmation, packets from any other boot fail with `unconfirmed_boot`.
-Existing signals retain their original age until the first accepted packet
-of the confirmed boot clears the store and supplies the new readings.
-Signals absent from the first new-session packet therefore become
-missing rather than appearing current from an earlier gateway boot. Capacity
-preflight treats this clear as part of the same bounded transition.
+The first admitted packet establishes the initial boot. If the gateway reboots
+while the receiver keeps running, the receiver rejects packets from the new
+boot with `unconfirmed_boot` until the trusted adapter calls
+the receiver's `confirm_gateway_boot` successfully. Only the host tests
+and preview make that call today. On hardware, readings from the previous boot
+would keep aging and lose their numeric values at the stale threshold.
+[Issue #16](https://github.com/Limited-Underground/Display/issues/16) tracks
+the missing adapter and hardware verification.
+
+Boot IDs are unordered. The tracker checks incoming packets against the
+confirmed ID, but keeps no history of retired IDs. It cannot tell whether a
+proposed ID belonged to an earlier boot. The trusted adapter must independently
+verify the restart, reject retired IDs and serialize confirmation with receiver
+service. The tracker checks that the gateway and previous boot match its
+current binding. A changed ID, sequence reset, encryption or CRC alone cannot prove a
+restart. Replay protection across receiver restarts also remains open.
+
+Once the adapter confirms the new boot, packets from the previous boot fail
+with `unconfirmed_boot`. The first accepted packet from the new boot clears
+the old readings and stores the new ones in one operation. The receiver checks
+capacity before changing the store. Signals absent from that packet become
+missing.
 
 ## Receiver-local freshness
 
