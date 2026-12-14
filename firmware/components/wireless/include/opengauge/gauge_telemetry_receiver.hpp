@@ -111,6 +111,13 @@ public:
         GaugeReceiverConfiguration configuration);
     void stop();
 
+    // Only the trusted adapter may signal an independently verified restart.
+    // Never derive this call from the telemetry datagram itself.
+    [[nodiscard]] bool confirm_gateway_boot(
+        std::uint64_t gateway_id,
+        std::uint32_t previous_boot,
+        std::uint32_t new_boot);
+
     [[nodiscard]] GaugeReceiverCycleResult service(std::uint64_t now_ms);
     [[nodiscard]] GaugeSignalReadResult read(
         TelemetrySignalCode code,

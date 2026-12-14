@@ -280,6 +280,15 @@ void test_session_change_clears_signals_absent_from_new_session() {
     const auto speed = wire_signal(
         wireless::TelemetrySignalCode::engine_speed, 900000);
     deliver(sender, batch(2, 0, &speed, 1), 1);
+    const auto unconfirmed = receiver.service(1);
+    EXPECT(unconfirmed.stream_error ==
+           wireless::TelemetryStreamError::unconfirmed_boot);
+    EXPECT(unconfirmed.session_resets == 0);
+    EXPECT(receiver.status().signal_count == 2);
+    EXPECT(!receiver.confirm_gateway_boot(11, 1, 2));
+    EXPECT(receiver.confirm_gateway_boot(10, 1, 2));
+    EXPECT(receiver.status().signal_count == 2);
+    deliver(sender, batch(2, 0, &speed, 1), 1);
     const auto cycle = receiver.service(1);
     EXPECT(cycle.session_resets == 1);
     EXPECT(cycle.packets_accepted == 1);
@@ -291,6 +300,22 @@ void test_session_change_clears_signals_absent_from_new_session() {
     EXPECT(receiver.read(
                wireless::TelemetrySignalCode::engine_speed,
                1, 1000).boot_session_id == 2);
+
+    deliver(sender, batch(1, 1, first.data(), first.size()), 500);
+    const auto delayed = receiver.service(500);
+    EXPECT(delayed.stream_error == wireless::TelemetryStreamError::unconfirmed_boot);
+    EXPECT(delayed.packets_accepted == 0);
+    EXPECT(delayed.session_resets == 0);
+    EXPECT(receiver.status().signal_count == 1);
+    const auto retained = receiver.read(
+        wireless::TelemetrySignalCode::engine_speed, 500, 1000);
+    EXPECT(retained.boot_session_id == 2);
+    EXPECT(retained.display_value.raw_value == 900000);
+    EXPECT(retained.packet_received_at_ms == 1);
+    EXPECT(retained.age_ms == 499);
+    EXPECT(!receiver.read(
+               wireless::TelemetrySignalCode::engine_speed,
+               1001, 1000).display_value.present);
 }
 
 void test_packet_budget_preserves_remaining_transport_queue() {

@@ -330,15 +330,48 @@ void test_sequence_gap_duplicate_wrap_and_session_change() {
            wireless::TelemetrySequenceDisposition::out_of_order);
 
     auto restarted = sample_batch(0);
-    restarted.boot_session_id += 1;
+    // Boot IDs are opaque. A smaller ID is valid only with confirmation.
+    restarted.boot_session_id = 3;
+    const auto original = tracker.boot_session_id();
+    EXPECT(tracker.ingest(restarted, 145).error ==
+           wireless::TelemetryStreamError::unconfirmed_boot);
+    EXPECT(!tracker.confirm_gateway_boot(restarted.gateway_id + 1, original, 3));
+    EXPECT(!tracker.confirm_gateway_boot(restarted.gateway_id, 4, 3));
+    EXPECT(!tracker.confirm_gateway_boot(restarted.gateway_id, original, 0));
+    EXPECT(!tracker.confirm_gateway_boot(restarted.gateway_id, original, original));
+    EXPECT(tracker.ingest(restarted, 146).error ==
+           wireless::TelemetryStreamError::unconfirmed_boot);
+    EXPECT(tracker.confirm_gateway_boot(restarted.gateway_id, original, 3));
+    EXPECT(tracker.ingest(sample_batch(15), 147).error ==
+           wireless::TelemetryStreamError::unconfirmed_boot);
+    EXPECT(tracker.ingest(restarted, 119).error ==
+           wireless::TelemetryStreamError::clock_regressed);
+    EXPECT(tracker.last_sequence() == 14);
+    EXPECT(tracker.last_received_at_ms() == 120);
     result = tracker.ingest(restarted, 150);
     EXPECT(result.accepted());
     EXPECT(result.disposition ==
            wireless::TelemetrySequenceDisposition::session_changed);
     EXPECT(tracker.last_sequence() == 0);
 
+    result = tracker.ingest(sample_batch(15), 160);
+    EXPECT(result.error == wireless::TelemetryStreamError::unconfirmed_boot);
+    EXPECT(!result.accepted());
+    EXPECT(tracker.boot_session_id() == restarted.boot_session_id);
+    EXPECT(tracker.last_received_at_ms() == 150);
+    EXPECT(tracker.last_sequence() == 0);
+
+    EXPECT(!tracker.confirm_gateway_boot(restarted.gateway_id, original, 3));
+    restarted.sequence = 1;
+    EXPECT(tracker.ingest(restarted, 161).accepted());
+    EXPECT(tracker.confirm_gateway_boot(restarted.gateway_id, 3, 42));
+    restarted.boot_session_id = 42;
+    EXPECT(tracker.ingest(restarted, 162).accepted());
+    EXPECT(!tracker.ingest(sample_batch(16), 163).accepted());
+
     tracker.reset();
     EXPECT(!tracker.initialized());
+    EXPECT(!tracker.confirm_gateway_boot(restarted.gateway_id, 42, 43));
     EXPECT(tracker.ingest(
                sample_batch(std::numeric_limits<std::uint32_t>::max()),
                200).accepted());

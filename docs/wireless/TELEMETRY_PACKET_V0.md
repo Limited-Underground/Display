@@ -87,7 +87,12 @@ A gauge tracks each authorized gateway separately.
 - Equal sequence is a duplicate and does not advance state.
 - A delta in the backward half of the 32-bit sequence space is out of order.
 - Ordinary `0xFFFFFFFF` to `0` wrap is in order.
-- A changed nonzero boot-session ID starts a new sequence epoch.
+- Boot IDs are opaque. A changed ID alone cannot start a sequence epoch.
+  The trusted adapter must first call `confirm_gateway_boot` with the bound
+  gateway, the last confirmed boot ID and a different, nonzero new boot ID.
+  The tracker rejects other boots, including delayed packets from the old
+  boot. The first valid packet for the confirmed ID starts the new sequence.
+  This does not change the wire format or require a persistent boot counter.
 - A packet from a different gateway ID is rejected by an initialized tracker.
 
 Gateway uptime and gauge uptime are not synchronized clocks. For freshness,
