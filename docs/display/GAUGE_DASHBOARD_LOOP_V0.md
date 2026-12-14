@@ -68,9 +68,10 @@ View freshness/clock failure preserves the prior complete frame. A bad packet
 followed by a good packet within one bounded drain may report the first receiver
 failure while still publishing the accepted later state.
 
-Gateway-session change clears signals absent from the new session. Stop clears
-the frame and runtime state; restart reloads persisted layout selection and
-begins frame sequencing again.
+The first packet accepted after a [confirmed gateway restart](../wireless/GAUGE_TELEMETRY_RECEIVER_V0.md#gateway-restarts)
+clears signals absent from the new session. Stopping the dashboard clears the
+frame and runtime state. Restarting it reloads the persisted layout and begins
+frame sequencing again.
 
 ## Host evidence
 

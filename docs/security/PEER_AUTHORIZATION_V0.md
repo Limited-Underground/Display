@@ -10,7 +10,7 @@ radio authentication, or a physical provisioning result.
 only:
 
 - nonzero opaque logical peer and approval-request IDs;
-- gateway, gauge, GPS, or MeshTrail bridge role;
+- gateway, gauge, GPS, or MeshTrail bridge role (see the [peer role definitions](../../firmware/components/identity/include/opengauge/peer_authorization.hpp));
 - a role-scoped permission mask;
 - radio channel 1 through 14;
 - a nonzero opaque secure-key handle and authorization epoch.
@@ -50,7 +50,8 @@ metadata, not a security mechanism. Allowed permissions are:
 - gateway: publish telemetry, receive configuration;
 - gauge: receive telemetry, publish alarm acknowledgement;
 - GPS: publish GPS;
-- MeshTrail bridge: receive critical alerts, publish alarm acknowledgements.
+- The MeshTrail bridge (`PeerRole::trail_bridge`) can receive critical alerts
+  and publish alarm acknowledgements.
 
 Revocation immediately marks a peer inactive and clears its key handle.
 Replacement requires revoke, explicit forget, and a fresh approval. Key rotation
