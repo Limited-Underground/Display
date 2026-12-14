@@ -5,7 +5,7 @@ production protocol or evidence of physical ESP-NOW performance.
 
 ## Purpose and boundary
 
-The `OGT0` packet carries a small batch of normalized OpenGauge signals from a
+The `OGT0` packet carries a small batch of normalized Display signals from a
 provisioned gateway to one gauge. It is an explicit byte format; C/C++ object
 memory is never transmitted. The packet fits inside the v1-compatible
 250-byte ESP-NOW payload ceiling and is intended for the encrypted-unicast

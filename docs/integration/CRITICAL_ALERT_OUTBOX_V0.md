@@ -1,7 +1,7 @@
 # Critical Alert Delivery Outbox v0
 
 Status: deterministic host-tested application-delivery policy, 2026-08-09.
-This is not a transport, ACK wire format, physical OpenTrail delivery result,
+This is not a transport, ACK wire format, physical MeshTrail delivery result,
 persistent journal, or claim that an alert was sent over MeshCore/ESP-NOW/USB.
 
 ## Boundary
@@ -12,11 +12,11 @@ retains at most eight unique event IDs. It separates:
 1. local queue rejection: the adapter did not accept the frame; no delivery
    attempt is consumed;
 2. local queue acceptance: one attempt is in flight, but delivery is unknown;
-3. authenticated application ACK: OpenTrail accepted the exact event lifecycle;
+3. authenticated application ACK: MeshTrail accepted the exact event lifecycle;
    only this is success.
 
 Radio send completion, serial write completion, and local queue acceptance are
-never treated as an OpenTrail ACK.
+never treated as a MeshTrail ACK.
 
 ## Capacity and priority
 
@@ -110,7 +110,7 @@ matrix and 100 focused checkpoint repeats pass.
 ## Remaining physical-delivery gates
 
 - choose framed serial, authenticated local wireless, or another exact adapter;
-- compose alarm exporter -> outbox -> transport -> OpenTrail ingress -> ACK with
+- compose alarm exporter -> outbox -> transport -> MeshTrail ingress -> ACK with
   queue loss, radio loss, duplicates, reordering, restart, and channel change;
 - persist the host-tested checkpoint with coordinated ACK/authorization
   generation, corruption, wear, privacy, power-loss, reset, and expiry policy;

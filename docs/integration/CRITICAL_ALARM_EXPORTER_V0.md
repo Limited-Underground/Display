@@ -43,7 +43,7 @@ quality with no numeric value.
 
 Normalized values convert as follows:
 
-| OpenGauge normalized unit | Critical-alert milli-unit | Conversion |
+| Display normalized unit | Critical-alert milli-unit | Conversion |
 | --- | --- | --- |
 | `milli_celsius` | degrees Celsius | unchanged |
 | `pascal` | kilopascals | unchanged because 1 Pa = 1 milli-kPa |
@@ -90,7 +90,7 @@ collide with a receiver's retained duplicate window.
   producer authorization to the opaque producer ID;
 - add replay protection, key lifecycle, delivery/backpressure policy, restart
   ID persistence, and redacted diagnostics outside the semantic frame;
-- run the mirrored OpenTrail ingress over that physical path and measure loss,
+- run the mirrored MeshTrail ingress over that physical path and measure loss,
   delay, reboot recovery, and LoRa rate behavior;
-- preserve the independent OpenTrail trust, freshness, duplicate, and rate
+- preserve the independent MeshTrail trust, freshness, duplicate, and rate
   checks; exporter acceptance is never an emergency-delivery guarantee.

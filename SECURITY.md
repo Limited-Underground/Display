@@ -1,7 +1,8 @@
 # Security Policy
 
-OpenGauge is pre-release research software. It is not suitable for
-safety-critical vehicle control or as the sole source of vehicle warnings.
+Limited Underground Display is pre-release research software. It is not
+suitable for safety-critical vehicle control or as the sole source of vehicle
+warnings.
 
 ## Reporting a security concern
 

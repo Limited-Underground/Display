@@ -10,7 +10,7 @@ radio authentication, or a physical provisioning result.
 only:
 
 - nonzero opaque logical peer and approval-request IDs;
-- gateway, gauge, GPS, or OpenTrail-bridge role;
+- gateway, gauge, GPS, or MeshTrail bridge role;
 - a role-scoped permission mask;
 - radio channel 1 through 14;
 - a nonzero opaque secure-key handle and authorization epoch.
@@ -50,7 +50,7 @@ metadata, not a security mechanism. Allowed permissions are:
 - gateway: publish telemetry, receive configuration;
 - gauge: receive telemetry, publish alarm acknowledgement;
 - GPS: publish GPS;
-- OpenTrail bridge: receive critical alerts, publish alarm acknowledgements.
+- MeshTrail bridge: receive critical alerts, publish alarm acknowledgements.
 
 Revocation immediately marks a peer inactive and clears its key handle.
 Replacement requires revoke, explicit forget, and a fresh approval. Key rotation

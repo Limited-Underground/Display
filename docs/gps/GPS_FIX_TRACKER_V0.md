@@ -52,13 +52,13 @@ stale at the same freshness boundary.
 The normalized tracker is identical for these possible topologies:
 
 1. a GNSS receiver attached to the vehicle gateway;
-2. a dedicated OpenGauge GPS node publishing authenticated samples;
-3. an explicitly authorized bridge from OpenTrail/MeshCore location state;
+2. a dedicated Display GPS node publishing authenticated samples;
+3. an explicitly authorized bridge from MeshTrail/MeshCore location state;
 4. a gauge-local GNSS receiver on a future exact display variant.
 
 No topology is selected merely because hardware includes GNSS. A separate GPS
 node preserves the gateway/display failure boundary but adds pairing, radio,
-power, antenna, and update-rate dependencies. Reusing OpenTrail/MeshCore avoids
+power, antenna, and update-rate dependencies. Reusing MeshTrail/MeshCore avoids
 another receiver but must not silently couple core instrumentation to trail
 radio availability. Gauge-local GNSS reduces radio hops but duplicates hardware
 and may worsen enclosure/antenna constraints.

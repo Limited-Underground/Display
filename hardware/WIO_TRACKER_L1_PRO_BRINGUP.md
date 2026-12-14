@@ -2,7 +2,7 @@
 
 Status: prepared procedure only, 2026-08-09. The owner reports a Seeed Studio
 Wio Tracker L1 Pro MeshCore companion ordered; it has not arrived or been tested
-for OpenGauge.
+for Display.
 
 ## Preserve before changing firmware
 
@@ -16,8 +16,8 @@ for OpenGauge.
 6. Do not publish serial numbers, MACs, pairing codes, keys, precise home
    coordinates, or raw location logs.
 
-The reported MeshCore firmware is useful baseline evidence, not proof of an
-OpenGauge-compatible GNSS API. Do not erase a working baseline merely to force
+The reported MeshCore firmware is useful baseline evidence, not proof of a
+Display-compatible GNSS API. Do not erase a working baseline merely to force
 an assumed integration.
 
 ## Baseline matrix
@@ -38,7 +38,7 @@ Record pass/fail/blocked plus versions and timestamps for:
   included antenna covers every radio/GNSS path;
 - power/heat over a representative GNSS plus radio session.
 
-## OpenGauge adapter proof
+## Display adapter proof
 
 Only after the baseline is recoverable:
 

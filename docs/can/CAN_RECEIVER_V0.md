@@ -7,7 +7,7 @@ ESP32 target has been validated.
 ## Purpose and safety boundary
 
 `CanReceiver` is the hardware-neutral input boundary between a Classical CAN
-controller and OpenGauge parsing/decoding. Its public interface has no transmit
+controller and Display parsing/decoding. Its public interface has no transmit
 operation. Initial hardware adapters must put both controller and transceiver
 in a genuinely passive/listen-only mode that neither transmits frames nor
 acknowledges traffic.
@@ -99,5 +99,5 @@ Before treating a concrete adapter as usable:
 5. capture only legally obtained traffic, reconcile decoded values against
    licensed/current data, and redact vehicle-specific identifiers before
    publication;
-6. demonstrate that attaching, resetting, failing, or removing OpenGauge does
+6. demonstrate that attaching, resetting, failing, or removing Display does
    not alter vehicle operation.

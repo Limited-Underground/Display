@@ -5,7 +5,7 @@ cache, display, or physical data source uses this model yet.
 
 ## Purpose
 
-OpenGauge consumers should not need to know whether a value originated in
+Display consumers should not need to know whether a value originated in
 J1939, generic OBD-II, GPS, or a test fixture. The v0 model creates one bounded
 contract for typed values, units, quality, provenance, and time.
 
