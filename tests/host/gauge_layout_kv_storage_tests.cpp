@@ -115,7 +115,16 @@ public:
             }
             return GaugeLayoutKvBackendError::io_failure;
         }
+        if (drop_next_write && pending == Pending::write) {
+            pending = Pending::none;
+            drop_next_write = false;
+            return GaugeLayoutKvBackendError::none;
+        }
         apply_pending();
+        if (fail_read_after_commit) {
+            fail_read_slot = pending_slot;
+            fail_read_after_commit = false;
+        }
         return GaugeLayoutKvBackendError::none;
     }
 
@@ -126,6 +135,8 @@ public:
     }
 
     void clear_failure() {
+        fail_read_after_commit = false;
+        drop_next_write = false;
         fail_read_slot = -1;
         fail_write_slot = -1;
         fail_erase_slot = -1;
@@ -194,6 +205,8 @@ public:
     Pending pending{Pending::none};
     int pending_slot{-1};
     int fail_read_slot{-1};
+    bool fail_read_after_commit{false};
+    bool drop_next_write{false};
     int fail_write_slot{-1};
     int fail_erase_slot{-1};
     std::uint32_t fail_commit_call{0};
@@ -456,6 +469,37 @@ void test_store_owned_updates_suppress_unchanged_kv_writes() {
     EXPECT(loaded.theme == GaugeTheme::light);
 }
 
+void test_transient_verification_error_reconciles_without_rewriting() {
+    FakeKvBackend backend;
+    GaugeLayoutKvStorage storage(backend);
+    GaugeLayoutStore store(storage);
+    EXPECT(store.save(layout(1)).saved());
+    auto desired = layout(0);
+    desired.brightness_percent = 70;
+    backend.fail_read_after_commit = true;
+    const auto result = store.save_next_if_changed(desired);
+    EXPECT(result.changed() && result.generation == 2);
+    EXPECT(result.active_slot == GaugeLayoutSource::slot_b);
+    EXPECT(backend.write_calls == 2 && backend.commit_calls == 2);
+
+    GaugeLayout loaded{};
+    const auto selected = store.load(layout(9), loaded);
+    EXPECT(selected.error == GaugeLayoutStoreError::none);
+    EXPECT(loaded.generation == 2 && loaded.brightness_percent == 70);
+}
+
+void test_fallback_cannot_verify_a_missing_first_write() {
+    FakeKvBackend backend;
+    GaugeLayoutKvStorage storage(backend);
+    GaugeLayoutStore store(storage);
+    backend.drop_next_write = true;
+    const auto result = store.save(layout(1));
+    EXPECT(result.uncertain() && !result.saved());
+    EXPECT(result.written_slot == GaugeLayoutSource::none);
+    EXPECT(!backend.present[0] && !backend.present[1]);
+    EXPECT(backend.write_calls == 1 && backend.commit_calls == 1);
+}
+
 void test_uncertain_updates_reconcile_before_retry() {
     FakeKvBackend applied_backend;
     GaugeLayoutKvStorage applied_storage(applied_backend);
@@ -510,12 +554,14 @@ int main() {
     test_real_store_reset_erases_both_keys();
     test_uncertain_reset_is_selected_only_after_restart();
     test_store_owned_updates_suppress_unchanged_kv_writes();
+    test_transient_verification_error_reconciles_without_rewriting();
+    test_fallback_cannot_verify_a_missing_first_write();
     test_uncertain_updates_reconcile_before_retry();
 
     if (failures != 0) {
         std::cerr << failures << " layout key/value assertion(s) failed\n";
         return EXIT_FAILURE;
     }
-    std::cout << "PASS: 11 gauge layout key/value storage groups\n";
+    std::cout << "PASS: 13 gauge layout key/value storage groups\n";
     return EXIT_SUCCESS;
 }

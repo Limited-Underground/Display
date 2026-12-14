@@ -401,7 +401,19 @@ GaugeLayoutSaveResult GaugeLayoutStore::save(const GaugeLayout& layout) {
     }
     std::array<std::uint8_t, kGaugeLayoutRecordBytes> verified{};
     if (storage_.read_slot(target, verified.data(), verified.size()) !=
-        LayoutStorageError::none || verified != encoded) {
+        LayoutStorageError::none) {
+        // The commit succeeded. Reconcile once without writing again. A
+        // fallback or older slot cannot prove this exact generation was saved.
+        const auto selected = export_current(
+            layout, verified.data(), verified.size());
+        if (!selected.exported() ||
+            selected.load.source != source_for_slot(target) ||
+            verified != encoded) {
+            return {GaugeLayoutStoreError::commit_uncertain};
+        }
+        return {GaugeLayoutStoreError::none, source_for_slot(target)};
+    }
+    if (verified != encoded) {
         return {GaugeLayoutStoreError::verification_failure};
     }
     GaugeLayout decoded{};
