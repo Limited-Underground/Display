@@ -29,7 +29,12 @@ provide a key handle already provisioned by a secure adapter.
 
 Only one candidate can be pending, preventing simultaneous prompts from being
 silently confused. At exact `elapsed >= approval_window_ms`, the request expires
-and is cleared. Request/peer IDs, role permissions, channel, key handle, epoch,
+and is cleared. Each timed call during the window checks the latest observed
+time, including rejected approval attempts. A backward step expires the
+request immediately and returns a clock regression error. Equal times are
+valid. The deadline always uses the original opening time.
+
+Request/peer IDs, role permissions, channel, key handle, epoch,
 capacity, and duplicate peer/key use are validated before registry mutation.
 
 The host API does not define how local presence is proved. Candidate display,
@@ -74,18 +79,19 @@ authorization. It composes with those layers.
 
 ## Host evidence
 
-`tests/host/peer_authorization_tests.cpp` covers eight groups:
+`tests/host/peer_authorization_tests.cpp` covers nine groups:
 
 1. lifecycle and approval-window configuration;
 2. request/peer/role/permission/channel validation;
-3. single pending request, clock regression, and exact expiration;
+3. single pending request and exact expiration;
 4. approval plus peer/key/channel/permission authorization decisions;
 5. eight-peer capacity and duplicate peer/key handling;
 6. revoke, inactive denial, explicit forget, and replacement;
 7. unique key rotation with strictly increasing epoch;
-8. atomic snapshots and bounded opaque-handle entry shape.
+8. atomic snapshots and bounded opaque-handle entry shape;
+9. clock regression within and before a window, equal times, and reopening.
 
-The suite also repeated 100 times with zero failures. The separate
+The original eight groups ran 100 times with zero failures. The separate
 [peer-authorization checkpoint](PEER_AUTHORIZATION_CHECKPOINT_V0.md) now
 provides a canonical boot-only record for logical peers, active/revoked state,
 opaque key handles, and authorization epochs. Its separate

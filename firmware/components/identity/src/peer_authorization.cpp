@@ -142,7 +142,10 @@ PeerAuthorizationError PeerAuthorizationRegistry::begin_approval(
         return PeerAuthorizationError::invalid_state;
     }
     if (status_.approval_pending) {
-        return PeerAuthorizationError::approval_pending;
+        const auto result = service(now_ms);
+        return result == PeerAuthorizationError::none
+                   ? PeerAuthorizationError::approval_pending
+                   : result;
     }
     if (candidate.request_id == 0 || candidate.logical_peer_id == 0 ||
         !known_role(candidate.role) ||
@@ -159,6 +162,7 @@ PeerAuthorizationError PeerAuthorizationRegistry::begin_approval(
     status_.approval_pending = true;
     status_.pending_candidate = candidate;
     status_.approval_opened_ms = now_ms;
+    last_approval_observation_ms_ = now_ms;
     return PeerAuthorizationError::none;
 }
 
@@ -167,21 +171,13 @@ PeerAuthorizationError PeerAuthorizationRegistry::approve(
     std::uint32_t secure_key_handle,
     std::uint32_t authorization_epoch,
     std::uint64_t now_ms) {
-    if (!status_.running) {
-        return PeerAuthorizationError::invalid_state;
+    const auto result = service(now_ms);
+    if (result != PeerAuthorizationError::none) {
+        return result;
     }
     if (!status_.approval_pending ||
         request_id != status_.pending_candidate.request_id) {
         return PeerAuthorizationError::approval_not_found;
-    }
-    if (now_ms < status_.approval_opened_ms) {
-        return PeerAuthorizationError::clock_regression;
-    }
-    if (now_ms - status_.approval_opened_ms >=
-        configuration_.approval_window_ms) {
-        clear_pending();
-        saturating_increment(status_.approvals_expired);
-        return PeerAuthorizationError::approval_expired;
     }
     if (secure_key_handle == 0 || authorization_epoch == 0) {
         return PeerAuthorizationError::invalid_candidate;
@@ -221,15 +217,15 @@ PeerAuthorizationError PeerAuthorizationRegistry::service(
     if (!status_.approval_pending) {
         return PeerAuthorizationError::none;
     }
-    if (now_ms < status_.approval_opened_ms) {
-        return PeerAuthorizationError::clock_regression;
-    }
-    if (now_ms - status_.approval_opened_ms >=
-        configuration_.approval_window_ms) {
+    const bool regressed = now_ms < last_approval_observation_ms_;
+    if (regressed || now_ms - status_.approval_opened_ms >=
+                         configuration_.approval_window_ms) {
         clear_pending();
         saturating_increment(status_.approvals_expired);
-        return PeerAuthorizationError::approval_expired;
+        return regressed ? PeerAuthorizationError::clock_regression
+                         : PeerAuthorizationError::approval_expired;
     }
+    last_approval_observation_ms_ = now_ms;
     return PeerAuthorizationError::none;
 }
 
@@ -503,6 +499,7 @@ void PeerAuthorizationRegistry::clear_pending() {
     status_.approval_pending = false;
     status_.pending_candidate = {};
     status_.approval_opened_ms = 0;
+    last_approval_observation_ms_ = 0;
 }
 
 }  // namespace opengauge::identity
