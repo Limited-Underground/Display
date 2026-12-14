@@ -156,6 +156,7 @@ PreparedCriticalAlert CriticalAlertOutbox::prepare(std::uint64_t now_ms) {
         const auto& entry = entries_[index];
         if (entry.state == EntryState::queued &&
             now_ms >= entry.next_attempt_ms &&
+            age(entry, now_ms) < configuration_.maximum_lifetime_ms &&
             (selected == kNotFound ||
              static_cast<std::uint8_t>(entry.alert.severity) >
                  static_cast<std::uint8_t>(entries_[selected].alert.severity) ||

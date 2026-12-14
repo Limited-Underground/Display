@@ -282,6 +282,7 @@ void test_maximum_lifetime_survives_restart() {
                encoded.data(), encoded.size(), 1000) ==
            CriticalOutboxError::none);
     EXPECT(restored.advance(1109).failure_count == 0);
+    EXPECT(restored.prepare(1110).error == CriticalOutboxError::no_frame_ready);
     const auto expired = restored.advance(1110);
     EXPECT(expired.failure_count == 1);
     EXPECT(expired.failures[0].event_id == 13);
