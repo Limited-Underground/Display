@@ -179,6 +179,36 @@ void test_prepared_commit_timeout_releases_without_attempt() {
     EXPECT(outbox.status().local_acceptances == 0);
 }
 
+void test_prepare_skips_expired_alerts_before_first_sweep() {
+    CriticalAlertOutbox outbox{};
+    EXPECT(outbox.start(configuration()) == CriticalOutboxError::none);
+    EXPECT(outbox.enqueue(frame(1), 10) == CriticalOutboxError::none);
+    EXPECT(outbox.prepare(510).error == CriticalOutboxError::no_frame_ready);
+    EXPECT(outbox.prepare(900).error == CriticalOutboxError::no_frame_ready);
+    EXPECT(!outbox.status().send_prepared);
+    EXPECT(outbox.status().next_token == 1);
+    const auto expired = outbox.advance(900);
+    EXPECT(expired.failure_count == 1);
+    EXPECT(expired.failures[0].event_id == 1);
+    EXPECT(expired.failures[0].reason ==
+           CriticalDeliveryFailure::maximum_lifetime);
+    EXPECT(outbox.advance(900).failure_count == 0);
+    EXPECT(outbox.status().terminal_failures == 1);
+
+    EXPECT(outbox.enqueue(frame(2, AlertSeverity::emergency), 900) ==
+           CriticalOutboxError::none);
+    EXPECT(outbox.enqueue(frame(3), 1001) == CriticalOutboxError::none);
+    const auto ready = outbox.prepare(1500);
+    EXPECT(ready.prepared());
+    EXPECT(ready.event_id == 3);
+    EXPECT(ready.token == 1);
+    const auto swept = outbox.advance(1500);
+    EXPECT(swept.failure_count == 1);
+    EXPECT(swept.failures[0].event_id == 2);
+    EXPECT(outbox.commit_local_send(ready.token, true, 1500) ==
+           CriticalOutboxError::none);
+}
+
 void test_lifetime_failure_and_clock_regression() {
     CriticalAlertOutbox outbox{};
     EXPECT(outbox.start(configuration()) == CriticalOutboxError::none);
@@ -204,11 +234,12 @@ int main() {
     test_ack_and_token_mismatch_preserve_entry();
     test_prepared_commit_timeout_releases_without_attempt();
     test_lifetime_failure_and_clock_regression();
+    test_prepare_skips_expired_alerts_before_first_sweep();
 
     if (failures != 0) {
         std::cerr << failures << " critical alert outbox assertion(s) failed\n";
         return EXIT_FAILURE;
     }
-    std::cout << "PASS: 8 critical alert outbox scenario groups\n";
+    std::cout << "PASS: 9 critical alert outbox scenario groups\n";
     return EXIT_SUCCESS;
 }

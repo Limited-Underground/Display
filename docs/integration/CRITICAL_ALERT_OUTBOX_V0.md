@@ -43,7 +43,10 @@ adapter outcome:
   without consuming an attempt.
 
 Ready selection is emergency-first and then oldest enqueue time, independent of
-array holes. All time is local monotonic and regressions fail closed.
+array holes. At or beyond the maximum lifetime, `prepare` skips the entry even
+if it runs first after a pause. It can still select a younger alert. The next
+`advance` reports and removes expired entries so the caller receives each
+terminal failure once. All time is local monotonic and regressions fail closed.
 
 ## ACK, retry, and terminal failure
 
@@ -87,7 +90,7 @@ remaining durable-storage/security gates.
 
 ## Host evidence
 
-`tests/host/critical_alert_outbox_tests.cpp` covers eight groups:
+`tests/host/critical_alert_outbox_tests.cpp` covers nine groups:
 
 1. lifecycle/configuration plus malformed-frame rejection;
 2. emergency reserve/priority, duplicate/capacity, and oldest-ready ordering;
@@ -96,7 +99,9 @@ remaining durable-storage/security gates.
 5. valid late ACK after retry release;
 6. token and ACK lifecycle mismatch preserving the entry;
 7. abandoned prepare timeout without attempt consumption;
-8. exact maximum lifetime and monotonic clock regression.
+8. exact maximum lifetime and monotonic clock regression;
+9. selection before a sweep at and beyond expiry, including an expired
+   emergency queued alongside a fresh alert.
 
 The refined outbox suite repeated 100 times with zero failures. The checkpoint
 suite adds seven codec and six live-integration groups; the full 29-executable
