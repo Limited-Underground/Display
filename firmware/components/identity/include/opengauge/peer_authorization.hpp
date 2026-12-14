@@ -164,6 +164,7 @@ private:
     PeerAuthorizationConfiguration configuration_{};
     std::array<PeerAuthorizationEntry, kMaximumAuthorizedPeers> peers_{};
     PeerAuthorizationStatus status_{};
+    std::uint64_t last_approval_observation_ms_{0};
 };
 
 [[nodiscard]] std::uint32_t peer_authorization_checkpoint_crc32(

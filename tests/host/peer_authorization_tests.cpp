@@ -88,8 +88,6 @@ void test_single_pending_window_and_exact_expiration() {
            PeerAuthorizationError::none);
     EXPECT(registry.begin_approval(gauge_candidate(2, 11), 1000) ==
            PeerAuthorizationError::approval_pending);
-    EXPECT(registry.service(999) ==
-           PeerAuthorizationError::clock_regression);
     EXPECT(registry.service(1099) == PeerAuthorizationError::none);
     EXPECT(registry.approve(1, 100, 1, 1100) ==
            PeerAuthorizationError::approval_expired);
@@ -97,6 +95,48 @@ void test_single_pending_window_and_exact_expiration() {
     EXPECT(registry.status().approvals_expired == 1);
     EXPECT(registry.cancel_approval() ==
            PeerAuthorizationError::approval_not_found);
+}
+
+void test_clock_regression_expires_pending_approval() {
+    PeerAuthorizationRegistry registry{};
+    EXPECT(registry.start({100}) == PeerAuthorizationError::none);
+    EXPECT(registry.begin_approval(gauge_candidate(1, 10), 1000) ==
+           PeerAuthorizationError::none);
+    EXPECT(registry.service(1099) == PeerAuthorizationError::none);
+    EXPECT(registry.approve(1, 100, 1, 1050) ==
+           PeerAuthorizationError::clock_regression);
+    EXPECT(!registry.status().approval_pending);
+    EXPECT(registry.status().approvals_expired == 1);
+    EXPECT(registry.status().peer_count == 0);
+    EXPECT(registry.approve(1, 100, 1, 1099) ==
+           PeerAuthorizationError::approval_not_found);
+
+    EXPECT(registry.begin_approval(gauge_candidate(2, 10), 1000) ==
+           PeerAuthorizationError::none);
+    EXPECT(registry.approve(2, 0, 1, 1080) ==
+           PeerAuthorizationError::invalid_candidate);
+    EXPECT(registry.service(1079) == PeerAuthorizationError::clock_regression);
+    EXPECT(!registry.status().approval_pending);
+    EXPECT(registry.status().approvals_expired == 2);
+
+    EXPECT(registry.begin_approval(gauge_candidate(3, 10), 1000) ==
+           PeerAuthorizationError::none);
+    EXPECT(registry.service(999) == PeerAuthorizationError::clock_regression);
+    EXPECT(!registry.status().approval_pending);
+    EXPECT(registry.status().approvals_expired == 3);
+
+    EXPECT(registry.begin_approval(gauge_candidate(4, 10), 1000) ==
+           PeerAuthorizationError::none);
+    EXPECT(registry.service(1099) == PeerAuthorizationError::none);
+    EXPECT(registry.approve(4, 100, 1, 1099) == PeerAuthorizationError::none);
+    EXPECT(registry.status().approvals_completed == 1);
+
+    EXPECT(registry.begin_approval(gauge_candidate(5, 11), 2000) ==
+           PeerAuthorizationError::none);
+    EXPECT(registry.begin_approval(gauge_candidate(6, 12), 2020) ==
+           PeerAuthorizationError::approval_pending);
+    EXPECT(registry.service(2019) == PeerAuthorizationError::clock_regression);
+    EXPECT(registry.status().approvals_expired == 4);
 }
 
 void test_approval_and_role_scoped_authorization() {
@@ -218,6 +258,7 @@ int main() {
     test_lifecycle_and_configuration();
     test_candidate_role_permission_and_channel_validation();
     test_single_pending_window_and_exact_expiration();
+    test_clock_regression_expires_pending_approval();
     test_approval_and_role_scoped_authorization();
     test_capacity_duplicate_peer_and_key_handle();
     test_revoke_forget_and_replacement();
@@ -228,6 +269,6 @@ int main() {
         std::cerr << failures << " peer authorization assertion(s) failed\n";
         return EXIT_FAILURE;
     }
-    std::cout << "PASS: 8 peer authorization scenario groups\n";
+    std::cout << "PASS: 9 peer authorization scenario groups\n";
     return EXIT_SUCCESS;
 }
