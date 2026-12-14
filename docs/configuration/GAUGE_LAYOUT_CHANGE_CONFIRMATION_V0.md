@@ -2,7 +2,7 @@
 
 ## Purpose
 
-OpenGauge must not persist a layout merely because a configuration source sent
+Display must not persist a layout merely because a configuration source sent
 one valid record. This host-tested boundary separates a proposed change from
 the local confirmation that permits one persistence attempt.
 

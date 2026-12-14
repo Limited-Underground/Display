@@ -1,4 +1,4 @@
-# OpenGauge Initial Architecture
+# Display Initial Architecture
 
 Status: proposed foundation, 2026-08-08. This architecture defines modular boundaries; it does not claim working vehicle or display hardware.
 
@@ -309,18 +309,18 @@ APU/auxiliary support is a separate module and protocol. Any future start/stop o
 
 ## MeshTrail boundary
 
-OpenGauge exports normalized critical events, not raw frames. A transport-neutral event should contain schema version, type, severity, source/vehicle identity, event time/age, optional typed value/unit, validity, and diagnostic context. MeshTrail independently validates/rate-limits the input and adds its own GPS/radio context.
+Display exports normalized critical events and never sends raw frames. A transport-neutral event should contain schema version, type, severity, source/vehicle identity, event time/age, optional typed value/unit, validity, and diagnostic context. MeshTrail independently validates/rate-limits the input and adds its own GPS/radio context.
 
 The bounded v0 contract is specified in
-`docs/integration/OPENGAUGE_CRITICAL_ALERT_V0.md`. OpenGauge explicitly encodes
+`docs/integration/OPENGAUGE_CRITICAL_ALERT_V0.md`. Display explicitly encodes
 the fixed 64-byte frame and rejects invalid type/severity/unit/quality,
 identity, lifecycle, and range combinations. The identical normative fixtures
-round-trip in OpenTrail's independent decoder. CRC-32 detects corruption only;
+round-trip in MeshTrail's independent decoder. CRC-32 detects corruption only;
 the selected serial or local-wireless adapter must provide authenticated and
 authorized producer identity plus replay protection before production use.
 
 A host-tested eight-entry outbox now separates local transport rejection,
-local acceptance, and exact OpenTrail application acknowledgement. It reserves
+local acceptance, and exact MeshTrail application acknowledgement. It reserves
 capacity for emergency alerts, prepares oldest emergency before oldest ready
 critical state, counts only locally accepted attempts, accepts a correlated
 late ACK before terminal removal, and emits explicit failure at exact
@@ -426,7 +426,7 @@ redaction audit remain unresolved.
 - Display failure does not affect acquisition or other displays.
 - GPS/APU/MeshTrail absence does not impair core instrumentation.
 - Corrupt/incompatible wireless messages are safely rejected.
-- OpenGauge does not alter vehicle operation in the initial architecture.
+- Display does not alter vehicle operation in the initial architecture.
 
 ## Architecture gates before product firmware
 

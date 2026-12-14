@@ -1,4 +1,4 @@
-# OpenGauge Product Boundaries v0
+# Display Product Boundaries v0
 
 Status: release-planning architecture, updated 2026-08-14. Hardware remains
 candidate or missing until its own bring-up and physical acceptance evidence
@@ -14,7 +14,7 @@ gates pass. **Display Gateway** remains a component label unless the gateway is
 deliberately sold and supported as a separate public product.
 
 These names remain provisional pending comprehensive clearance. The `OpenGauge`
-repository, `opengauge` namespaces, `OG-` IDs, protocols, schemas, cryptographic
+engineering name, `opengauge` namespaces, `OG-` IDs, protocols, schemas, cryptographic
 contexts, storage keys, and board identifiers remain stable technical names.
 The full naming and loader rules are recorded in [the product-naming
 decision](PRODUCT_NAMING.md).
@@ -64,7 +64,7 @@ measurement.
 
 ## Project boundary
 
-OpenGauge owns vehicle acquisition, decode/normalization, local alarms, gauge
+Display owns vehicle acquisition, decode/normalization, local alarms, gauge
 rendering, and its local telemetry network. MeshTrail owns group communication,
 group/location context, and its own delivery/security behavior. MeshTrail never
 needs raw CAN/J1939 knowledge.

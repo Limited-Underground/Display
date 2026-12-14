@@ -22,15 +22,15 @@ acceptance, the utility must be presented as:
 >
 > Inspection only. Firmware installation is not yet available.
 
-The loader name is shared across Limited Underground product families. This
-OpenGauge repository records the vehicle-product relationship but does not own
+The loader name is shared across Limited Underground product families. The
+Display repository records the vehicle-product relationship but does not own
 or absorb another project's source, artifacts, or private planning.
 
 ## Stability boundary
 
 The public naming decision does not rename the engineering project. Preserve:
 
-- the `OpenGauge` repository and folder name;
+- the `OpenGauge` engineering name and existing folder paths;
 - `opengauge` source namespaces and include paths;
 - existing `OG-` work-item, protocol, fixture, evidence, and inventory IDs;
 - wire magic, versions, schema names, storage keys, cryptographic context, and

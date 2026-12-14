@@ -1,7 +1,7 @@
 # Veepeak OBDCheck BLE Read-only Bring-up
 
 Status: prepared procedure only, 2026-08-09. The owner reports the adapter is
-on hand, but no OpenGauge, Windows, or vehicle test has been recorded.
+on hand, but no Display, Windows, or vehicle test has been recorded.
 
 ## Candidate boundary
 
@@ -20,7 +20,7 @@ SW-CAN, proprietary networks, or deterministic high-rate gauge data.
 ## Vehicle safety boundary
 
 - Record the exact vehicle year/make/model/engine and confirm OBD-II compliance
-  before connecting. OpenGauge still needs a separate interface for raw CAN or
+  before connecting. Display still needs a separate interface for raw CAN or
   J1939 work.
 - Initial work is stationary and read-only. Do not clear codes, reset readiness,
   perform service functions, code modules, send actuator tests, change ECU
@@ -91,7 +91,7 @@ An OBD app may display values after applying its own formulas. Capture the raw
 request/response bytes privately where the app permits, then create sanitized
 fixtures that contain no VIN, DTC history, serial, or owner-specific data.
 
-## Phase E: OpenGauge decision
+## Phase E: Display decision
 
 Promote the Veepeak path only if the exact required signals are present at a
 stable, measured rate and the Windows/ESP32 connection can be implemented
@@ -110,4 +110,4 @@ vehicle class (redacted as needed), Windows/app versions, connection method,
 read-only command allowlist, sanitized request/response fixtures, PID support,
 rates, failures/recovery, final disconnect, and evidence tier.
 
-No write/clear/control command is required to evaluate OpenGauge feasibility.
+No write/clear/control command is required to evaluate Display feasibility.

@@ -1,6 +1,6 @@
-# OpenGauge Documentation
+# Limited Underground Display Documentation
 
-This is the organized entry point for OpenGauge design, evidence, and engineering records. The root [README](../README.md) gives the short project overview; this page routes readers to the right level of detail.
+This guide covers Display design, test evidence, and engineering records. See the root [README](../README.md) for a short project overview.
 
 ## Start with these documents
 

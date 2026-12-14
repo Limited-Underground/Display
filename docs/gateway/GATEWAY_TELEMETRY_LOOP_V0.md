@@ -105,4 +105,4 @@ The next adapter must preserve these budgets and semantics while proving:
 - ESP-NOW callbacks cannot block or race the single-owner publisher;
 - reset, bus-off, radio backpressure, disconnect, and brownout recovery work on
   device;
-- attaching or failing OpenGauge does not alter vehicle operation.
+- attaching or failing Display does not alter vehicle operation.

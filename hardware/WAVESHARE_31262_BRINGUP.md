@@ -5,7 +5,7 @@ recorded 2026-08-14. `OG-DISP-001` passed battery-free cold BOOT recovery,
 visibly ran the verified official HelloWorld image, and returned to a visually
 good demo after verified official-factory rollback. Labeled `OG-DISP-002`
 remained disconnected and untouched. Touch and other peripherals, resources,
-timing, stability, power, heat, OpenGauge firmware, and compatibility remain
+timing, stability, power, heat, Display firmware, and compatibility remain
 unexecuted.
 The owner reports two units on hand. A package label identifies the public
 model `ESP32-S3-Touch-AMOLED-1.75-B` with case, one underside case label names
@@ -16,7 +16,7 @@ package and physical candidate as `OG-DISP-001` and labeled the disconnected
 reference `OG-DISP-002`; this does not establish an exact board revision.
 Printed component names and displayed demo metadata are identification evidence
 only, not working-
-peripheral or firmware-version evidence. No OpenGauge compatibility result is
+peripheral or firmware-version evidence. No Display compatibility result is
 claimed. See the dated
 [arrival observation](../tests/hardware/OG-012A-ARRIVAL-2026-08-14.md) and
 [Phase-B evidence](../tests/hardware/OG-012A-PHASE-B-2026-08-14.md) and
@@ -133,9 +133,9 @@ Test one unit in this order:
 If the vendor demo does not recover, stop. Use Waveshare's published firmware
 only after visual application return through native-USB reset or the
 battery-free cold BOOT-strap recovery path is proven. Do not experiment with
-OpenGauge first.
+Display first.
 
-## Phase D: OpenGauge display feasibility
+## Phase D: Display firmware feasibility
 
 Only after both units pass the vendor baseline:
 
@@ -150,7 +150,7 @@ Only after both units pass the vendor baseline:
    enclosure temperature.
 5. Run both displays independently and prove a reset/failure on one does not
    stop the other or the synthetic gateway.
-6. Repeat USB recovery after OpenGauge firmware and restore a known vendor demo.
+6. Repeat USB recovery after Display firmware and restore a known vendor demo.
 
 ## Acceptance record
 

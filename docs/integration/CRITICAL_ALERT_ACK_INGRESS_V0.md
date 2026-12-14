@@ -74,7 +74,7 @@ times with zero failures.
 
 - implement authenticated framed serial/local-wireless transport and protected
   key-handle resolution;
-- generate `OGK0` only from a final OpenTrail ingress decision;
+- generate `OGK0` only from a final MeshTrail ingress decision;
 - persist authorization/session/replay state with corruption, power-loss,
   rollback, key-rotation, revoke, and recovery tests;
 - add typed redacted diagnostics and rate limits; and

@@ -1,6 +1,6 @@
-# Contributing to OpenGauge
+# Contributing to Limited Underground Display
 
-OpenGauge is an early architecture and proof-of-concept project released under
+Display is an early architecture and proof-of-concept project released under
 the [Apache License 2.0](LICENSE). Contributions are welcome, but vehicle data,
 hardware, display, and safety claims must remain proportional to their
 evidence.
@@ -34,7 +34,7 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the acceptance criteria in
 5. Describe user impact, safety implications, compatibility effects, and
    remaining limitations in the pull request.
 
-By intentionally submitting a contribution for inclusion in OpenGauge, you
+By intentionally submitting a contribution for inclusion in Display, you
 agree that it is licensed under Apache-2.0 as described by section 5 of the
 license. Only submit work that you have the right to contribute. No separate
 contributor license agreement is currently required.
