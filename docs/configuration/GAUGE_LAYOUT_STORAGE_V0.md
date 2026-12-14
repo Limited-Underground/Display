@@ -58,6 +58,13 @@ exhaustion before a write. The explicit-generation `save` path remains for
 controlled import/tests. Neither path quantifies flash wear or guarantees
 backend atomicity.
 
+If a write succeeds but the verification read fails, the store inspects both
+slots once using the normal boot selection. Only the intended slot with the
+exact canonical record, including its generation, proves success. A fallback
+cannot prove the save. If selection cannot confirm the write, the store
+returns `commit_uncertain` without writing again. A successful initial read
+with different bytes still reports `verification_failure`.
+
 When the key/value adapter reports commit uncertainty, the store returns a
 typed `commit_uncertain` result. The caller must restart or otherwise surrender
 exclusive ownership before deciding whether to retry. On restart, normal slot

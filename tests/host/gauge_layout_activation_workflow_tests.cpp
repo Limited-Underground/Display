@@ -146,12 +146,12 @@ public:
         std::uint8_t slot,
         std::uint8_t* output,
         std::size_t size) override {
-        if (fail_read_after_write_ != 0) {
-            ++reads_after_write_;
-            if (reads_after_write_ == fail_read_after_write_) {
-                fail_read_after_write_ = 0;
-                return configuration::LayoutStorageError::io_failure;
+        if (reads_until_failure_ != 0 && --reads_until_failure_ == 0) {
+            if (fail_reconciliation_) {
+                delegate_.fail_next_read(slot);
+                fail_reconciliation_ = false;
             }
+            return configuration::LayoutStorageError::io_failure;
         }
         return delegate_.read_slot(slot, output, size);
     }
@@ -161,13 +161,9 @@ public:
         const std::uint8_t* data,
         std::size_t size) override {
         const auto result = delegate_.write_slot(slot, data, size);
-        if (result == configuration::LayoutStorageError::none &&
-            arm_activation_read_failure_) {
-            arm_activation_read_failure_ = false;
-            reads_after_write_ = 0;
-            // The store's verification read is first; the activation load's
-            // first slot read is second.
-            fail_read_after_write_ = 2;
+        if (result == configuration::LayoutStorageError::none) {
+            reads_until_failure_ = fail_read_after_write_;
+            fail_read_after_write_ = 0;
         }
         return result;
     }
@@ -177,8 +173,14 @@ public:
         return delegate_.erase_slot(slot);
     }
 
+    void fail_verification_and_reconciliation_reads() {
+        fail_read_after_write_ = 1;
+        fail_reconciliation_ = true;
+    }
+
     void fail_activation_read_after_next_write() {
-        arm_activation_read_failure_ = true;
+        // Activation reads the first slot after the store verifies the write.
+        fail_read_after_write_ = 2;
     }
 
     std::uint32_t writes() const {
@@ -188,8 +190,8 @@ public:
 private:
     FakeGaugeLayoutStorage delegate_{};
     std::size_t fail_read_after_write_{0};
-    std::size_t reads_after_write_{0};
-    bool arm_activation_read_failure_{false};
+    std::size_t reads_until_failure_{0};
+    bool fail_reconciliation_{false};
 };
 
 class UnappliedUncertainStorage final
@@ -445,6 +447,44 @@ void test_unchanged_persistence_reconciles_lagged_running_model() {
     EXPECT(!fixture.dashboard.copy_frame(invalidated));
 }
 
+void test_verification_read_failure_requires_restart_and_reconciliation() {
+    FaultFixture fixture{};
+    EXPECT(fixture.store.save(layout(7, 1)).saved());
+    fixture.start();
+    const auto desired = layout(0, 2, 2);
+    EXPECT(fixture.workflow.stage(1, desired, 1).projected());
+    fixture.storage.fail_verification_and_reconciliation_reads();
+    const auto result = fixture.workflow.confirm_and_activate(1, 2);
+    EXPECT(result.persistence.projected());
+    EXPECT(result.persistence.persistence.error ==
+           configuration::GaugeLayoutStoreError::commit_uncertain);
+    EXPECT(result.persistence.operation_error ==
+           configuration::GaugeLayoutChangeError::persistence_uncertain);
+    EXPECT(result.persistence.status.state ==
+           configuration::GaugeLayoutChangeOperatorState::restart_required);
+    EXPECT(result.persistence.status.action ==
+           configuration::GaugeLayoutChangeOperatorAction::restart_and_reconcile);
+    EXPECT(result.expected_generation == 0 && !result.activation_attempted);
+    EXPECT(result.restart_required && !result.retry_required);
+    EXPECT(fixture.view.status().widget_count == 1);
+    EXPECT(fixture.workflow.stage(2, layout(0, 3), 3).operation_error ==
+           configuration::GaugeLayoutChangeError::invalid_state);
+    EXPECT(fixture.workflow.retry_activation().error ==
+           display::GaugeLayoutActivationWorkflowError::restart_required);
+    EXPECT(fixture.storage.writes() == 2);
+
+    fixture.runtime.stop();
+    configuration::GaugeLayoutStore restarted{fixture.storage};
+    configuration::GaugeLayout loaded{};
+    const auto selected = restarted.load(layout(), loaded);
+    EXPECT(selected.error == configuration::GaugeLayoutStoreError::none);
+    EXPECT(selected.source == configuration::GaugeLayoutSource::slot_b);
+    EXPECT(loaded.generation == 8 && loaded.layout_id == desired.layout_id);
+    const auto reconciled = restarted.save_next_if_changed(desired);
+    EXPECT(reconciled.succeeded() && !reconciled.changed());
+    EXPECT(reconciled.generation == 8 && fixture.storage.writes() == 2);
+}
+
 void test_post_commit_load_failure_latches_and_retry_writes_nothing() {
     FaultFixture fixture{};
     fixture.start();
@@ -641,6 +681,7 @@ int main() {
     test_changed_confirm_updates_model_then_presents_later();
     test_metadata_transition_discards_pending_but_exact_noop_preserves_it();
     test_unchanged_persistence_reconciles_lagged_running_model();
+    test_verification_read_failure_requires_restart_and_reconciliation();
     test_post_commit_load_failure_latches_and_retry_writes_nothing();
     test_retry_generation_drift_fails_closed_and_keeps_latch();
     test_persistence_errors_and_clock_fault_never_activate();
@@ -653,6 +694,6 @@ int main() {
         return EXIT_FAILURE;
     }
     std::cout <<
-        "PASS: 10 gauge layout activation workflow scenario groups\n";
+        "PASS: 11 gauge layout activation workflow scenario groups\n";
     return EXIT_SUCCESS;
 }
