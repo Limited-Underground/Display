@@ -102,6 +102,7 @@ No production adapter makes this call yet. After a real gateway reboot, a
 running receiver rejects packets from the new boot with `unconfirmed_boot`
 until confirmation succeeds. See [receiver behavior](GAUGE_TELEMETRY_RECEIVER_V0.md#gateway-restarts)
 and [adapter issue #16](https://github.com/Limited-Underground/Display/issues/16).
+The proposed restart proof is in [Gateway restart confirmation](GATEWAY_RESTART_CONFIRMATION_V0.md).
 
 Gateway uptime and gauge uptime are not synchronized clocks. For freshness,
 the gauge adds receiver-local elapsed time since packet receipt to the encoded

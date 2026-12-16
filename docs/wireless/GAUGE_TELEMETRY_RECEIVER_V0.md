@@ -55,7 +55,8 @@ the receiver's `confirm_gateway_boot` successfully. Only the host tests
 and preview make that call today. On hardware, readings from the previous boot
 would keep aging and lose their numeric values at the stale threshold.
 [Issue #16](https://github.com/Limited-Underground/Display/issues/16) tracks
-the missing adapter and hardware verification.
+the missing adapter and hardware verification. The proposed mechanism is in
+[Gateway restart confirmation](GATEWAY_RESTART_CONFIRMATION_V0.md).
 
 Boot IDs are unordered. The tracker checks incoming packets against the
 confirmed ID, but keeps no history of retired IDs. It cannot tell whether a
