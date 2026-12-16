@@ -18,7 +18,10 @@ claim.
   needs no hardware continues.
 - The full Windows host matrix passes (see the [progress log](PROGRESS_LOG.md)).
 - [Gateway hardware options](gateway/GATEWAY_HARDWARE_OPTIONS.md) compares the
-  candidates. The owner decides.
+  candidates. The owner decides. 2026-12-15: the schematic drawing confirms the
+  recommended Waveshare board ships able to transmit (CAN chip S pin tied to
+  isolated ground through a 0 Ω resistor); the document now lists the
+  receive-only board change and its bench check.
 
 ## First vehicle decision proposal
 
