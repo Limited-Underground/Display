@@ -37,15 +37,15 @@ least one new part.
 
 | Board | Transceiver and isolation | Power | Receive-only in hardware |
 | --- | --- | --- | --- |
-| Waveshare ESP32-S3-RS485-CAN | TJA1051T/3 behind a digital isolator, isolated power, TVS [W1, W2] | 7–36 V screw terminal or USB-C [W3]; DIN-rail case; 16 MB flash, 8 MB PSRAM [W2] | The S pin appears tied to isolated ground (normal mode), so the board can transmit. Making it receive-only needs a small board change. This is read from the schematic text [W1] and must be confirmed. |
+| Waveshare ESP32-S3-RS485-CAN | TJA1051T/3 behind a digital isolator, isolated power, TVS [W1, W2] | 7–36 V screw terminal or USB-C [W3]; DIN-rail case; 16 MB flash, 8 MB PSRAM [W2] | No, as shipped. The schematic drawing shows S (U8 pin 8) tied to isolated ground through R18, a 0 Ω resistor: normal mode, so the board can transmit and ACK [W1]. Confirmed 2026-12-15. A small board change makes it receive-only; see [Receive-only change](#receive-only-change-for-the-waveshare-board). |
 | Autosport Labs ESP32-CAN-X2 | Two CAN ports: TWAI on IO6/IO7, plus MCP2515 [X1] | 6–20 V, 40 V maximum [X1] | Transceiver part not published; unknown. |
 | LILYGO T-2CAN | 2 × MCP2515 over SPI, not the on-chip TWAI; isolation "supported" [L1, L2] | 12–24 V or USB-C [L2] | Unknown. Would need a new SPI CAN driver. |
 
 ## Recommendation
 
 **Waveshare ESP32-S3-RS485-CAN**, with one documented change before it ever
-touches a vehicle: the transmit path disabled in hardware (S held HIGH, or TXD
-cut on the isolated side) and checked with a scope or a second CAN node.
+touches a vehicle: the transmit path disabled in hardware (S held HIGH) and
+checked with a second CAN node. The steps are below.
 
 Why: it is one ready-made board with an ESP32-S3, an isolated TJA1051, bus
 protection, a 7–36 V input and a case. That is the least assembly for a safe
@@ -59,7 +59,48 @@ board or hand wiring, and a separate 12 V supply design later.
 
 Either way, buying hardware and every physical step need the owner's OK.
 
-## Sources (read 2026-12-01)
+## Receive-only change for the Waveshare board
+
+What the schematic drawing shows (read 2026-12-15 from [W1], one page,
+SHA-256 `c6620c0f318166c043733febd0c30835972c9cd09dcda4395fb39526fd5ea915`):
+
+| Item | Drawing | Meaning |
+| --- | --- | --- |
+| U8 TJA1051T/3 pin 8 (S) | R18 `0R` to SGND (isolated ground) | Normal mode: the board transmits and ACKs. |
+| U8 pin 5 (VIO) | Relay-3V3 (isolated 3.3 V) | The level S must be pulled to for silent mode [N1]. |
+| U8 pin 1 (TXD) | CAN_TXD from isolator U9 (π163E31) pin 15, driven by ESP32 TXD2 | One-way isolated path; nothing else drives it. |
+| R19 120 Ω termination | Selected by a jumper on header H1, between CANH and CANL | Fitted for a bench bus; removed on a vehicle, which is already terminated. |
+
+Removing R18 alone is **not** enough: S has an internal pull-down, so an open
+S pin is still normal mode [N1].
+
+Planned change (device steps, after purchase, with the owner's OK; the board
+layout is not published, so pad positions are checked on the board first):
+
+1. Photograph both sides of the board and find R18 next to U8. Confirm with a
+   meter, power off, that one R18 pad reads 0 Ω to U8 pin 8 and the other 0 Ω
+   to the isolated ground (SGND), not to the ESP32 ground.
+2. Remove R18.
+3. Join R18's S-side pad to Relay-3V3 (U8 pin 5, or the Relay-3V3 pad of
+   decoupling capacitor C36), with a short wire or a 0 Ω to 1 kΩ resistor. Use the **isolated**
+   3.3 V only; the ESP32-side 3.3 V would bridge the isolation barrier.
+4. Check with a meter, power off: U8 pin 8 to U8 pin 5 near 0 Ω (or the fitted
+   resistor), and no continuity from pin 8 to SGND or to the ESP32 ground.
+5. Power on from USB only (no CAN connection): U8 pin 8 reads about 3.3 V to SGND.
+6. Bench proof on a two-node bus (the gateway and one CAN adapter, H1 jumper
+   fitted so the bus is terminated): run the gateway firmware with TWAI in
+   **normal** mode and have it try to transmit. The adapter must see no frames
+   from the gateway, and the adapter's own frames must get **no ACK** (ACK
+   errors at the adapter) while the gateway still receives and logs them. That
+   shows both transmit and ACK are blocked in hardware.
+7. Record the photos, readings and the bench log as device evidence. Mark the
+   board as modified (label on the case).
+
+On a vehicle the firmware also keeps TWAI in listen-only mode [E2]. That is a
+second layer; the hardware change is the one that must hold if the firmware
+is wrong.
+
+## Sources (read 2026-12-01; W1 drawing re-read 2026-12-15)
 
 - E1: [ESP32-S3-DevKitC-1 user guide v1.0](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.0.html) and [v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)
 - E2: [ESP-IDF TWAI for ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/twai.html)
