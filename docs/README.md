@@ -57,6 +57,7 @@ This guide covers Display design, test evidence, and engineering records. See th
 - [Telemetry publication scheduler](wireless/TELEMETRY_PUBLISH_SCHEDULER_V0.md)
 - [Cache-to-radio publisher](wireless/TELEMETRY_GATEWAY_PUBLISHER_V0.md)
 - [Gauge telemetry receiver](wireless/GAUGE_TELEMETRY_RECEIVER_V0.md)
+- [Gateway restart confirmation (proposal)](wireless/GATEWAY_RESTART_CONFIRMATION_V0.md)
 
 ### Display-neutral behavior
 
