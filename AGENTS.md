@@ -2,11 +2,11 @@
 
 ## Applicability and project identity
 
-C:\lu\AGENTS.md applies in full. This file adds OpenGauge-specific constraints and may not weaken the workspace rules. Stop and report any conflict.
+The Limited Underground workspace rules in `C:\Projects\LimitedUnderground\AGENTS.md` apply in full, including the device register. This file adds OpenGauge-specific constraints and may not weaken the workspace rules. Stop and report any conflict.
 
-- Canonical engineering root: C:\lu\OpenGauge
+- Local checkout: `C:\Projects\LimitedUnderground\OpenGauge` (moved from `C:\lu\OpenGauge` on 2026-12-20). New work goes on a topic branch in a worktree under `D:\LimitedUnderground\Build\worktrees\`.
 - The customer-facing repository and product name is Display; OpenGauge, opengauge, and OG- remain the engineering identifiers.
-- Do not create a separate C:\lu\Display directory or place OpenGauge source in D:\ESP32, C:\lu\OpenTrail, or a shared root directory.
+- Do not create a separate `Display` directory or place OpenGauge source in D:\ESP32, another project's checkout, or a shared root directory.
 - OpenGauge owns listen-only CAN/J1939 ingestion, normalized vehicle telemetry, gauge rendering, and vehicle validation.
 - Do not begin a complete gauge UI or vehicle integration until the applicable interfaces and safety boundaries have been reviewed and accepted.
 
@@ -56,15 +56,14 @@ After the minimal workspace bootstrap, read only project documents relevant to t
 - docs\PROJECT_STATUS.md owns detailed current engineering state.
 - tasks\BACKLOG.md owns project sequencing and acceptance gates.
 - docs\V1_PROGRESS.json owns detailed V1 progress mechanics.
-- C:\lu\.tracker\PROJECTS\OpenGauge.md owns only a dated workspace summary and links.
-- C:\lu\.tracker\CURRENT-FOCUS.md solely owns any active objective, blocker, next action, and acceptance criteria.
+- The workspace status file `Portfolio\status\TRL-DSP.md` owns the current summary, next step and owner actions; owner decisions are in `Portfolio\DECISIONS.md`.
 - Planning, code volume, and unvalidated implementation do not increase progress.
 - Progress history is append-only; milestone weights must remain positive and total 100; regressions may lower completion.
 - The public website is a generated sanitized projection and never progress authority.
 
 ## Completion and publication
 
-- Follow C:\lu\AGENTS.md and C:\lu\.tracker for workspace authority.
+- Follow the workspace `AGENTS.md` and its `Portfolio\` records for workspace authority.
 - Documentation does not authorize commit, push, PR creation, website work, deployment, or remote verification.
 - When a distinct publication operation is explicitly authorized, publish only validated public-ready scope through the intended repository and independently verify the remote result only when that verification is separately authorized.
 - Website synchronization or deployment requires separate explicit scope and authorization.
